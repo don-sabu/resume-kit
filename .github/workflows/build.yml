@@ -31,7 +31,7 @@ jobs:
       - name: Extract version
         run: |
           echo "VERSION=${GITHUB_REF_NAME}" >> $GITHUB_ENV
-          echo "USER_NAME=${GITHUB_ACTOR}" >> $GITHUB_ENV
+          echo "USER_NAME=${GITHUB_REPOSITORY_OWNER}" >> $GITHUB_ENV
 
       # --- BUILD DOCKER IMAGE ---
       - name: Build Docker image
@@ -58,8 +58,10 @@ jobs:
 
       # --- CREATE OR UPDATE RELEASE ---
       - name: Upload PDF to GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: ${{ env.OUTPUT_NAME }}
+        run: |
+          gh release create "${VERSION}" "${OUTPUT_NAME}" \
+            --title "${VERSION}" \
+            --notes "Automated resume build for ${VERSION}" || \
+          gh release upload "${VERSION}" "${OUTPUT_NAME}" --clobber
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
