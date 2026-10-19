@@ -22,7 +22,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # copy profile then download & run TeX Live installer
 COPY texlive.profile /opt/texlive.profile
 
-RUN wget -qO tl-install.tar.gz "http://mirror.ctan.org/systems/texlive/tlnet/install-tl-unx.tar.gz" \
+RUN (curl -fsSL -k --retry 3 "https://mirror.ctan.org/systems/texlive/tlnet/install-tl-unx.tar.gz" -o tl-install.tar.gz \
+     || wget --no-check-certificate -O tl-install.tar.gz "https://mirror.ctan.org/systems/texlive/tlnet/install-tl-unx.tar.gz") \
  && tar -xzf tl-install.tar.gz --strip-components=1 -C /opt \
  && rm tl-install.tar.gz
 
@@ -30,8 +31,6 @@ RUN wget -qO tl-install.tar.gz "http://mirror.ctan.org/systems/texlive/tlnet/ins
 RUN ./install-tl --profile=/opt/texlive.profile
 
 ENV PATH=/usr/local/texlive/2024/bin/x86_64-linux:$PATH
-ENV MANPATH=/usr/local/texlive/2024/texmf-dist/doc/man:$MANPATH
-ENV INFOPATH=/usr/local/texlive/2024/texmf-dist/doc/info:$INFOPATH
 
 # install common build helper and packages your resume uses
 # (we'll list packages; the list below should be enough for your main.tex)
